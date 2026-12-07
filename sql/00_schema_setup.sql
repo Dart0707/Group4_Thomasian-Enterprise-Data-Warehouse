@@ -1,17 +1,9 @@
--- TEDW Group 4 - Student Accounts: Assessment and Payments
--- 00_schema_setup.sql: Creates cleaning functions, staging, intermediate, reject, audit, and mart tables.
--- Safe to re-run (idempotent DDL).
-
 \set ON_ERROR_STOP on
 SET client_min_messages = warning;
 
 BEGIN;
 
--- ============================================================================
--- 1. Helper Cleaning Functions in schema int
--- ============================================================================
-
--- Standardize student_id: trimmed, uppercase, must match ^S[0-9]{7}$ (returns NULL if invalid)
+-- This is where we standardize the student_id: trimmed, uppercase, must match ^S[0-9]{7}$ (returns NULL if invalid)
 CREATE OR REPLACE FUNCTION int.clean_student_id(raw_val text)
 RETURNS text
 LANGUAGE plpgsql IMMUTABLE AS $$
@@ -130,10 +122,8 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $$;
 
--- ============================================================================
--- 2. Staging Tables (schema stg): 1-to-1 raw text copies of src tables
--- ============================================================================
 
+-- Staging the tables: Success if it is 1-1 with the source table
 CREATE TABLE IF NOT EXISTS stg.stg_assessments (
     assessment_id text,
     student_id    text,
@@ -160,10 +150,8 @@ CREATE TABLE IF NOT EXISTS stg.stg_payments (
     staged_at     timestamptz NOT NULL DEFAULT now()
 );
 
--- ============================================================================
--- 3. Intermediate Tables (schema int)
--- ============================================================================
 
+-- int table
 CREATE TABLE IF NOT EXISTS int.int_assessments_clean (
     assessment_id        text PRIMARY KEY,
     student_id           text NOT NULL,
@@ -196,10 +184,8 @@ CREATE TABLE IF NOT EXISTS int.int_payments_clean (
     updated_at    timestamp NOT NULL
 );
 
--- ============================================================================
--- 4. Reject Tables (schema rej)
--- ============================================================================
 
+-- rejection table
 CREATE TABLE IF NOT EXISTS rej.rej_assessments (
     reject_id         serial PRIMARY KEY,
     load_id           integer,
@@ -234,10 +220,8 @@ CREATE TABLE IF NOT EXISTS rej.rej_payments (
     UNIQUE (raw_payment_id, reject_reason)
 );
 
--- ============================================================================
--- 5. Audit & Governance Tables (schema audit)
--- ============================================================================
 
+-- governance table for Jaycee
 CREATE TABLE IF NOT EXISTS audit.watermarks (
     table_name    text PRIMARY KEY,
     watermark_ts  timestamp NOT NULL,
@@ -340,10 +324,8 @@ INSERT INTO audit.expected_source_columns (table_name, ordinal_position, column_
 ('payments', 6, 'channel',       'text'),
 ('payments', 7, 'updated_at',    'text');
 
--- ============================================================================
--- 6. Mart Dimensions & Facts (schema mart)
--- ============================================================================
 
+-- Creating Dimensions and Fact(s)
 -- Office-specific conformed small dimension: payment channel (SCD Type 1)
 CREATE TABLE IF NOT EXISTS mart.dim_channel (
     channel_key   integer PRIMARY KEY,
