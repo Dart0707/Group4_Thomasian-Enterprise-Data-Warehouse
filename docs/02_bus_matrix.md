@@ -7,7 +7,7 @@ every dimension your fact table uses, and add your own dimensions in the last co
 |---|---|---|---|---|---|---|---|---|---|
 | Enrollment (Registrar) | | | | | | | | | |
 | Grading (Grades) | | | | | | | | | |
-| Billing and payments (Student Accounts) | | | | | | | | | |
+| Billing and payments (Student Accounts) | fct_term_bill, fct_payment | X | X | X | X | X | | | dim_channel |
 | LMS activity (LMS) | | | | | | | | | |
 | Admissions and scholarships (Admissions) | | | | | | | | | |
 | Facility use (Library) | | | | | | | | | |
