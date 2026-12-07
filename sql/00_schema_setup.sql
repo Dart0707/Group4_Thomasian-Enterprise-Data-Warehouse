@@ -21,7 +21,7 @@ BEGIN
 END;
 $$;
 
--- Standardize academic_term to class standard (2025-1, 2025-2, 2025-3)
+-- Standardize the academic_term to class standard (2025-1, 2025-2, 2025-3)
 CREATE OR REPLACE FUNCTION int.clean_term_code(raw_val text)
 RETURNS text
 LANGUAGE plpgsql IMMUTABLE AS $$
