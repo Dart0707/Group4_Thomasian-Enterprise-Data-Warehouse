@@ -27,6 +27,7 @@ SQL_DIR = ROOT_DIR / "sql"
 SHARED_SQL = ROOT_DIR / "shared" / "01_shared_dimensions.sql"
 SOURCE_01_SQL = ROOT_DIR / "source" / "01_accounts_source.sql"
 SOURCE_02_SQL = ROOT_DIR / "source" / "02_accounts_changes.sql"
+SOURCE_03_SQL = ROOT_DIR / "source" / "03_accounts_schema_change.sql"
 
 
 def build_env(password: str | None) -> dict[str, str]:
@@ -113,6 +114,8 @@ def main() -> int:
         run_psql_file(SQL_DIR / "04_tests_and_audit.sql", **conn)
         run_psql_file(SOURCE_02_SQL, **conn)
         run_psql_file(SQL_DIR / "01_stage_clean_and_load.sql", variables={"load_date": args.load_date or "2026-06-09"}, **conn)
+        run_psql_file(SOURCE_03_SQL, **conn)
+        run_psql_file(SQL_DIR / "01_stage_clean_and_load.sql", variables={"load_date": args.load_date or "2026-06-15"}, **conn)
         run_psql_file(SQL_DIR / "04_tests_and_audit.sql", **conn)
         run_psql_file(SQL_DIR / "05_performance_tuning.sql", **conn)
         run_psql_file(SQL_DIR / "06_rls_security.sql", **conn)
@@ -123,11 +126,16 @@ def main() -> int:
     elif args.action == "load1":
         run_psql_file(SQL_DIR / "01_stage_clean_and_load.sql", variables={"load_date": args.load_date or "2026-06-07"}, **conn)
         run_psql_file(SQL_DIR / "04_tests_and_audit.sql", **conn)
-    elif args.action == "apply-changes":
+    elif args.action == "apply-changes2":
         run_psql_file(SOURCE_02_SQL, **conn)
+    elif args.action == "apply-changes3":
+        run_psql_file(SOURCE_03_SQL, **conn)
     elif args.action == "load2":
         run_psql_file(SQL_DIR / "01_stage_clean_and_load.sql", variables={"load_date": args.load_date or "2026-06-09"}, **conn)
         run_psql_file(SQL_DIR / "04_tests_and_audit.sql", **conn)
+    elif args.action == "load3":
+            run_psql_file(SQL_DIR / "01_stage_clean_and_load.sql", variables={"load_date": args.load_date or "2026-06-15"}, **conn)
+            run_psql_file(SQL_DIR / "04_tests_and_audit.sql", **conn)
     elif args.action == "rerun":
         run_psql_file(SQL_DIR / "01_stage_clean_and_load.sql", variables={"load_date": args.load_date or "2026-06-09"}, **conn)
         run_psql_file(SQL_DIR / "04_tests_and_audit.sql", **conn)
